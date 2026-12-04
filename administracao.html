@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4c1220">
+    <title>Sala de Leitura (Admin) — Biblioteca Jozineide</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="administracao.css">
+</head>
+<body class="com-nav-mobile">
+
+    <header class="topo">
+        <div class="brand">
+            <span class="brand-ico" id="ico-brand-admin" aria-hidden="true"></span>
+            <div>
+                <h1>Biblioteca Jozineide</h1>
+                <small>Sala de Leitura &bull; Balcão e Administração</small>
+            </div>
+        </div>
+        <div class="perfil-info">
+            <label class="toggle-qr-escola" title="Ative se a escola optar por etiquetas QR Code nos livros">
+                <input type="checkbox" id="toggle-qr-global" onchange="alternarModoQREscola()">
+                <span>Modo QR Code</span>
+            </label>
+            <button type="button" class="badge-modo inline-ico" id="modo-conexao-badge" onclick="sincronizarNuvemManual()" title="Status da conexão (clique para sincronizar com a nuvem)">Modo Local</button>
+            <span class="badge-admin" id="admin-badge">Sala de Leitura</span>
+            <button type="button" class="btn-sair inline-ico" onclick="abrirModalSenhaAdmin()" title="Alterar senha administrativa">
+                <span id="ico-senha-admin"></span>
+                <span>Alterar Senha</span>
+            </button>
+            <a href="index.html" class="btn-sair inline-ico" onclick="store.encerrarSessao()">
+                <span id="ico-sair-admin"></span>
+                <span>Sair</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Menu de Abas Desktop -->
+    <nav class="menu-abas" role="tablist" aria-label="Abas da Administração">
+        <button class="aba-btn ativa" role="tab" aria-selected="true" data-aba="aba-emprestimos" onclick="abrirAba('aba-emprestimos')">1. Balcão de Empréstimos</button>
+        <button class="aba-btn" role="tab" aria-selected="false" data-aba="aba-livros" onclick="abrirAba('aba-livros')">2. Acervo de Livros</button>
+        <button class="aba-btn" role="tab" aria-selected="false" data-aba="aba-usuarios" onclick="abrirAba('aba-usuarios')">3. Contas de Alunos e Leitores</button>
+        <button class="aba-btn" role="tab" aria-selected="false" data-aba="aba-historico" onclick="abrirAba('aba-historico')">4. Histórico e Auditoria</button>
+        <button class="aba-btn" role="tab" aria-selected="false" data-aba="aba-solicitacoes" onclick="abrirAba('aba-solicitacoes')">
+            5. Solicitações <span id="badge-pendentes" class="badge-contador" style="display:none;">0</span>
+        </button>
+        <button class="aba-btn" role="tab" aria-selected="false" data-aba="aba-missoes" onclick="abrirAba('aba-missoes')">6. Missões e Temporada</button>
+    </nav>
+
+    <main id="conteudo-principal" class="container" tabindex="-1">
+
+        <!-- KPIs DE RESUMO NO TOPO -->
+        <section class="grid-kpis" aria-label="Resumo da biblioteca">
+            <div class="kpi-card">
+                <span class="kpi-ico" id="kpi-ico-acervo"></span>
+                <div>
+                    <strong id="kpi-acervo">0</strong>
+                    <small>Exemplares disponíveis</small>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-ico" id="kpi-ico-ativos"></span>
+                <div>
+                    <strong id="kpi-ativos">0</strong>
+                    <small>Empréstimos ativos</small>
+                </div>
+            </div>
+            <div class="kpi-card kpi-alerta" id="kpi-card-atrasos">
+                <span class="kpi-ico" id="kpi-ico-atrasos"></span>
+                <div>
+                    <strong id="kpi-atrasos">0</strong>
+                    <small>Em atraso</small>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-ico" id="kpi-ico-solicitacoes"></span>
+                <div>
+                    <strong id="kpi-solicitacoes">0</strong>
+                    <small>Solicitações pendentes</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 1: BALCÃO DE EMPRÉSTIMOS E DEVOLUÇÕES -->
+        <section id="aba-emprestimos" class="aba-conteudo ativa">
+            <div class="card">
+                <div class="header-busca">
+                    <h2 class="inline-ico"><span id="ico-h2-balcao"></span><span>Registrar Retirada de Livro</span></h2>
+                    <button type="button" id="btn-abrir-scanner-qr" class="btn-outline inline-ico" onclick="abrirScannerQR()">
+                        <span id="ico-btn-camera"></span>
+                        <span>Ler QR Code do Livro</span>
+                    </button>
+                </div>
+
+                <div class="filtros-balcao">
+                    <input type="search" id="filtro-balcao-leitor" placeholder="Filtrar aluno ou professor por nome ou RA..." oninput="atualizarSelectsBalcao()">
+                    <input type="search" id="filtro-balcao-livro" placeholder="Filtrar livro por título ou código..." oninput="atualizarSelectsBalcao()">
+                </div>
+
+                <form id="form-emprestimo" class="grid-form">
+                    <div>
+                        <label for="emp-aluno">Leitor (Aluno ou Professor)</label>
+                        <select id="emp-aluno" required>
+                            <option value="">Selecione o Leitor...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="emp-livro">Livro Disponível</label>
+                        <select id="emp-livro" required>
+                            <option value="">Selecione o Livro...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="emp-data-retirada">Data do Empréstimo</label>
+                        <input type="date" id="emp-data-retirada" required>
+                    </div>
+                    <div>
+                        <label for="emp-data-limite">Data Limite (Sugestão automática)</label>
+                        <input type="date" id="emp-data-limite" required>
+                    </div>
+                    <button type="submit" class="btn-primario">Confirmar Retirada</button>
+                </form>
+
+                <div id="preview-leitor" class="preview-leitor" hidden></div>
+            </div>
+
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-ativos"></span><span>Empréstimos Ativos e Datas Limite</span></h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Protocolo</th>
+                                <th>Leitor (RA)</th>
+                                <th>Perfil</th>
+                                <th>Livro (Código)</th>
+                                <th>Retirada</th>
+                                <th>Data Limite</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-emprestimos-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: ACERVO DE LIVROS -->
+        <section id="aba-livros" class="aba-conteudo">
+            <div class="card">
+                <h2 id="titulo-form-livro" class="inline-ico"><span id="ico-h2-cad-livro"></span><span>Cadastrar Novo Livro no Acervo</span></h2>
+                <div class="isbn-bar">
+                    <input type="text" id="livro-isbn" placeholder="ISBN (10 ou 13 dígitos) ou Título/Autor do livro...">
+                    <button type="button" id="btn-buscar-isbn" class="btn-outline inline-ico" onclick="buscarDadosPorISBN()">
+                        <span id="ico-btn-isbn"></span>
+                        <span>Buscar por ISBN</span>
+                    </button>
+                    <button type="button" id="btn-buscar-texto" class="btn-outline inline-ico" onclick="buscarLivroPorTitulo()">
+                        <span id="ico-btn-titulo"></span>
+                        <span>Buscar por Título/Autor</span>
+                    </button>
+                    <label class="btn-outline inline-ico btn-upload-label" title="Enviar ou fotografar a capa do livro">
+                        <span id="ico-btn-foto-capa"></span>
+                        <span>Enviar foto da capa</span>
+                        <input type="file" id="input-foto-capa" accept="image/*" hidden onchange="carregarFotoCapa(event)">
+                    </label>
+                </div>
+                <div id="sugestoes-busca-livro" class="sugestoes-busca-livro" hidden></div>
+                <div id="preview-capa-isbn" class="preview-capa-isbn" hidden>
+                    <img id="img-preview-capa" alt="Pré-visualização da capa do livro">
+                    <div class="preview-capa-info">
+                        <span id="texto-fonte-isbn">Capa carregada</span>
+                        <button type="button" class="btn-outline-sm" onclick="limparCapaLivro()">Remover capa</button>
+                    </div>
+                </div>
+                <form id="form-livro" class="grid-form">
+                    <input type="hidden" id="livro-edit-index" value="-1">
+                    <input type="text" id="livro-codigo" placeholder="Código (Ex: JOZ-007)" required>
+                    <input type="text" id="livro-titulo" placeholder="Título do Livro" required>
+                    <input type="text" id="livro-autor" placeholder="Autor" required>
+                    <input type="text" id="livro-editora" placeholder="Editora" required>
+                    <input type="number" id="livro-paginas" placeholder="Páginas" min="1" required>
+                    <input type="text" id="livro-categoria" placeholder="Categoria (Ex: Literatura, Ficção, Ciências)" required>
+                    <input type="number" id="livro-qtd" placeholder="Qtd. Disponível" min="0" required>
+                    <input type="text" id="livro-capa-url" placeholder="URL da Capa (opcional — ou envie foto acima)" oninput="atualizarPreviewCapaManual()">
+
+                    <label class="checkbox-qr-livro">
+                        <input type="checkbox" id="livro-usar-qr" checked>
+                        <span>Gerar etiqueta QR Code para este livro</span>
+                    </label>
+
+                    <button type="submit" class="btn-primario" id="btn-salvar-livro">Cadastrar Livro</button>
+                    <button type="button" class="btn-secundario" id="btn-cancelar-livro" style="display:none;" onclick="cancelarEdicaoLivro()">Cancelar Edição</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="header-busca">
+                    <h2 class="inline-ico"><span id="ico-h2-acervo"></span><span>Livros Cadastrados</span></h2>
+                    <input type="search" id="filtro-tabela-livros" placeholder="Buscar livro..." oninput="atualizarTabelaLivros()">
+                </div>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Título</th>
+                                <th>Autor</th>
+                                <th>Editora</th>
+                                <th>Páginas</th>
+                                <th>Categoria</th>
+                                <th>Estoque</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-livros-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: CONTAS DE ALUNOS E LEITORES -->
+        <section id="aba-usuarios" class="aba-conteudo">
+            <div class="card">
+                <h2 id="titulo-form-usuario" class="inline-ico"><span id="ico-h2-conta"></span><span>Criar Conta de Aluno ou Leitor</span></h2>
+                <p class="dica-admin">
+                    Somente a Sala de Leitura cria contas. Deixando a senha temporária em branco, o sistema gera automaticamente os <strong>4 últimos dígitos do RA</strong> e solicita que o aluno crie sua senha pessoal no primeiro acesso.
+                </p>
+                <form id="form-usuario" class="grid-form">
+                    <input type="hidden" id="user-edit-index" value="-1">
+                    <input type="text" id="user-nome" placeholder="Nome Completo" required>
+                    <input type="text" id="user-ra" placeholder="RA / Matrícula / Login" required>
+                    <input type="text" id="user-turma" placeholder="Turma / Disciplina (Ex: 3ª Série A)" required>
+                    <select id="user-permissao" required>
+                        <option value="Aluno">Conta: Aluno (Portal + Empréstimo)</option>
+                        <option value="Professor">Conta: Professor Leitor (Empréstimo no Balcão)</option>
+                        <option value="Admin">Conta: Sala de Leitura (Administrador)</option>
+                    </select>
+                    <input type="number" id="user-pontos" placeholder="Reputação (0 a 100 — Padrão: 100)" value="100" min="0" max="100" required>
+                    <input type="text" id="user-senha-temp" placeholder="Senha temporária (opcional)">
+                    <button type="submit" class="btn-primario" id="btn-salvar-usuario">Criar Conta</button>
+                    <button type="button" class="btn-secundario" id="btn-cancelar-edicao" style="display:none;" onclick="cancelarEdicaoUsuario()">Cancelar Edição</button>
+                </form>
+
+                <!-- Importação em lote via CSV -->
+                <details class="box-importacao">
+                    <summary class="inline-ico">
+                        <span id="ico-importar-csv"></span>
+                        <span>Importar Turma em Lote via Planilha (CSV)</span>
+                    </summary>
+                    <div class="importacao-conteudo">
+                        <p class="dica-importacao">
+                            Envie um arquivo <code>.csv</code> ou cole linhas no formato <code>RA;Nome Completo;Turma</code> (uma linha por aluno).
+                        </p>
+                        <div class="importacao-acoes-topo">
+                            <button type="button" class="btn-outline inline-ico" onclick="baixarModeloCSV()">
+                                <span id="ico-modelo-csv"></span>
+                                <span>Baixar Modelo CSV</span>
+                            </button>
+                            <label class="btn-outline inline-ico btn-upload-label">
+                                <span id="ico-upload-csv"></span>
+                                <span>Selecionar Arquivo .CSV</span>
+                                <input type="file" id="input-arquivo-csv" accept=".csv,.txt" hidden onchange="carregarArquivoCSV(event)">
+                            </label>
+                        </div>
+                        <textarea id="texto-csv-alunos" rows="4" placeholder="RA;Nome;Turma&#10;2026201;Ana Clara Ferreira;3ª Série A&#10;2026202;Pedro Henrique Silva;3ª Série A"></textarea>
+                        <button type="button" class="btn-primario" onclick="executarImportacaoCSV()">Importar Alunos</button>
+                    </div>
+                </details>
+            </div>
+
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-lista-contas"></span><span>Contas Cadastradas, Nível/XP e Reputação</span></h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RA / Login</th>
+                                <th>Nome</th>
+                                <th>Turma / Área</th>
+                                <th>Perfil</th>
+                                <th>Nível / Reputação</th>
+                                <th>Status / Acesso</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-usuarios-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 4: HISTÓRICO, SUSPENSÕES E AUDITORIA -->
+        <section id="aba-historico" class="aba-conteudo">
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-suspensao"></span><span>Aplicar Suspensão</span></h2>
+                <form id="form-suspensao" class="grid-form">
+                    <select id="susp-aluno" required>
+                        <option value="">Selecione o Aluno...</option>
+                    </select>
+                    <input type="text" id="susp-motivo" placeholder="Motivo (Ex: Atraso superior a 3 dias / Livro danificado)" required>
+                    <input type="number" id="susp-dias" placeholder="Dias de Suspensão" min="1" required>
+                    <button type="submit" class="btn-perigo">Aplicar Suspensão</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Suspensões Ativas</h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th>RA</th>
+                                <th>Motivo da Suspensão</th>
+                                <th>Prazo</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-suspensoes-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="header-busca">
+                    <h2 class="inline-ico"><span id="ico-h2-historico"></span><span>Histórico de Empréstimos e Devoluções</span></h2>
+                    <button type="button" class="btn-outline inline-ico" onclick="baixarRelatorioCSV()">
+                        <span id="ico-btn-csv"></span>
+                        <span>Exportar Relatório (CSV)</span>
+                    </button>
+                </div>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Leitor</th>
+                                <th>RA</th>
+                                <th>Livro</th>
+                                <th>Retirada</th>
+                                <th>Data Limite</th>
+                                <th>Devolução</th>
+                                <th>Observação</th>
+                                <th>Recibo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-historico-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-auditoria"></span><span>Log de Auditoria de Segurança</span></h2>
+                <p class="dica-admin">
+                    Rastreabilidade automática das operações administrativas realizadas no sistema.
+                </p>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data / Hora</th>
+                                <th>Responsável</th>
+                                <th>Ação</th>
+                                <th>Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-auditoria-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 5: SOLICITAÇÕES -->
+        <section id="aba-solicitacoes" class="aba-conteudo">
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-solicitacoes"></span><span>Solicitações de Reservas e Renovações</span></h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Solicitante (RA)</th>
+                                <th>Livro</th>
+                                <th>Detalhes</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-solicitacoes-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 6: MISSÕES E TEMPORADA -->
+        <section id="aba-missoes" class="aba-conteudo">
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-temporada"></span><span>Controle da Temporada / Bimestre</span></h2>
+                <p class="dica-admin" id="info-temporada-atual">
+                    Temporada ativa: carregando...
+                </p>
+                <form id="form-nova-temporada" class="grid-form">
+                    <input type="text" id="input-nome-temporada" placeholder="Nome da nova temporada (Ex: 2º Bimestre 2026)" required>
+                    <button type="submit" class="btn-primario">Iniciar Nova Temporada (Resetar Missões)</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="inline-ico"><span id="ico-h2-criar-missao"></span><span>Criar Nova Missão para os Alunos</span></h2>
+                <form id="form-missao" class="grid-form">
+                    <input type="text" id="missao-titulo" placeholder="Título (Ex: Ler 1 livro de Literatura Brasileira)" required>
+                    <select id="missao-tipo" onchange="atualizarCampoCategoriaMissao()" required>
+                        <option value="livros">Meta: Quantidade de livros lidos</option>
+                        <option value="paginas">Meta: Total de páginas lidas</option>
+                        <option value="generos">Meta: Gêneros diferentes explorados</option>
+                        <option value="prazo">Meta: Devoluções dentro do prazo</option>
+                        <option value="categoria_especifica">Meta: Livros de uma categoria específica</option>
+                    </select>
+                    <input type="text" id="missao-categoria" placeholder="Categoria (Ex: Literatura, Ciências, HQs)" style="display:none;">
+                    <input type="number" id="missao-meta" placeholder="Meta numérica (Ex: 2 ou 300)" min="1" required>
+                    <input type="number" id="missao-xp" placeholder="Bônus de XP (5 a 300)" min="5" max="300" value="50" required>
+                    <button type="submit" class="btn-primario">Criar Missão</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Missões Cadastradas</h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Título da Missão</th>
+                                <th>Tipo de Meta</th>
+                                <th>Meta</th>
+                                <th>Bônus</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-missoes-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="rodape-autoria" class="rodape-autoria"></footer>
+
+    <!-- BARRA INFERIOR MOBILE -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação mobile admin">
+        <button type="button" class="mobile-nav-btn ativo" data-aba="aba-emprestimos" onclick="abrirAba('aba-emprestimos')">
+            <span id="mob-adm-balcao"></span>
+            <span>Balcão</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-livros" onclick="abrirAba('aba-livros')">
+            <span id="mob-adm-acervo"></span>
+            <span>Acervo</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-usuarios" onclick="abrirAba('aba-usuarios')">
+            <span id="mob-adm-contas"></span>
+            <span>Contas</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-solicitacoes" onclick="abrirAba('aba-solicitacoes')">
+            <span id="mob-adm-pedidos"></span>
+            <span>Pedidos</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-historico" onclick="abrirAba('aba-historico')">
+            <span id="mob-adm-hist"></span>
+            <span>Histórico</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: ETIQUETA QR CODE IMPRIMÍVEL -->
+    <div id="modal-etiqueta-qr" class="modal-admin-overlay" hidden>
+        <div class="modal-admin-card" role="dialog" aria-modal="true">
+            <h3>Etiqueta QR Code do Livro</h3>
+            <div id="area-impressao-etiqueta" class="etiqueta-box area-impressao-ativa">
+                <small>BIBLIOTECA JOZINEIDE</small>
+                <div id="qr-etiqueta-canvas" class="qr-canvas"></div>
+                <strong id="etiqueta-codigo">JOZ-001</strong>
+                <span id="etiqueta-titulo">Título do Livro</span>
+            </div>
+            <div class="modal-admin-acoes">
+                <button type="button" class="btn-secundario" onclick="fecharModalEtiqueta()">Fechar</button>
+                <button type="button" class="btn-primario" onclick="imprimirModal('area-impressao-etiqueta')">Imprimir Etiqueta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SCANNER DE QR CODE PELA CÂMERA -->
+    <div id="modal-scanner-qr" class="modal-admin-overlay" hidden>
+        <div class="modal-admin-card" role="dialog" aria-modal="true">
+            <h3>Leitura de QR Code pela Câmera</h3>
+            <div id="qr-reader" class="qr-reader-box"></div>
+            <p class="dica-scanner">Permita o acesso à câmera ou filtre o livro manualmente no balcão.</p>
+            <div class="modal-admin-acoes">
+                <button type="button" class="btn-secundario" onclick="fecharScannerQR()">Fechar Câmera</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: COMPROVANTE DE EMPRÉSTIMO / DEVOLUÇÃO -->
+    <div id="modal-comprovante" class="modal-admin-overlay" hidden>
+        <div class="modal-admin-card" role="dialog" aria-modal="true">
+            <h3>Comprovante da Biblioteca</h3>
+            <div id="area-impressao-recibo" class="recibo-box"></div>
+            <div class="modal-admin-acoes">
+                <button type="button" class="btn-secundario" onclick="fecharModalComprovante()">Fechar</button>
+                <button type="button" class="btn-outline" onclick="copiarTextoComprovante()">Copiar Texto</button>
+                <button type="button" class="btn-primario" onclick="imprimirModal('area-impressao-recibo')">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ALTERAR SENHA ADMINISTRATIVA -->
+    <div id="modal-senha-admin" class="modal-admin-overlay" hidden>
+        <div class="modal-admin-card" role="dialog" aria-modal="true" aria-labelledby="titulo-senha-admin">
+            <h3 id="titulo-senha-admin">Alterar Senha da Sala de Leitura</h3>
+            <form id="form-senha-admin" class="grid-form" style="text-align:left;">
+                <div>
+                    <label for="admin-senha-atual">Senha Atual</label>
+                    <input type="password" id="admin-senha-atual" autocomplete="current-password" required>
+                </div>
+                <div>
+                    <label for="admin-nova-senha">Nova Senha (mín. 8 caracteres, letras e números)</label>
+                    <input type="password" id="admin-nova-senha" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div>
+                    <label for="admin-confirma-senha">Confirmar Nova Senha</label>
+                    <input type="password" id="admin-confirma-senha" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="modal-admin-acoes" style="margin-top:8px;">
+                    <button type="button" class="btn-secundario" onclick="fecharModalSenhaAdmin()">Cancelar</button>
+                    <button type="submit" class="btn-primario">Salvar Nova Senha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+    <script src="icons.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-sync.js"></script>
+    <script src="biblioteca-store.js"></script>
+    <script src="ui-effects.js"></script>
+    <script src="accessibility.js"></script>
+    <script src="administracao.js"></script>
+</body>
+</html>

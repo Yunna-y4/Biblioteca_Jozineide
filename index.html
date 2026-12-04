@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4c1220">
+    <title>Biblioteca Jozineide — Portal de Acesso</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main id="conteudo-principal" class="login-wrapper" tabindex="-1">
+        <div class="container">
+
+            <header class="header">
+                <div class="logo-simbolo" id="login-logo-ico" aria-hidden="true"></div>
+                <h1>Biblioteca Jozineide</h1>
+                <p>Portal de Leitura e Empréstimo Escolar</p>
+            </header>
+
+            <div class="login-body">
+                <!-- 2 Perfis de Acesso -->
+                <nav class="nav-perfis" role="tablist" aria-label="Seleção de perfil">
+                    <button type="button" id="btn-aluno" class="btn-perfil ativo" role="tab" aria-selected="true">
+                        <span id="ico-tab-aluno"></span>
+                        <span>Sou Aluno</span>
+                    </button>
+                    <button type="button" id="btn-admin" class="btn-perfil" role="tab" aria-selected="false">
+                        <span id="ico-tab-admin"></span>
+                        <span>Sala de Leitura</span>
+                    </button>
+                </nav>
+
+                <!-- Formulário de Login -->
+                <form id="form-login" class="login-form">
+                    <h2 id="titulo-login">Acesso do Aluno</h2>
+
+                    <div class="input-group">
+                        <label for="usuario" id="label-usuario">RA do Aluno</label>
+                        <input
+                            type="text"
+                            id="usuario"
+                            autocomplete="username"
+                            placeholder="Digite seu RA"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label for="senha">Senha</label>
+                        <div class="senha-wrapper">
+                            <input
+                                type="password"
+                                id="senha"
+                                autocomplete="current-password"
+                                placeholder="Digite sua senha"
+                                required
+                            >
+                            <button type="button" id="btn-toggle-senha" class="btn-olho" aria-label="Mostrar ou ocultar senha"></button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-entrar">
+                        Entrar no Sistema
+                    </button>
+
+                    <p id="mensagem-feedback" class="feedback" role="status" aria-live="polite"></p>
+                </form>
+
+                <p class="aviso-conta">
+                    Ainda não tem acesso? Solicite a criação da sua conta na <strong>Sala de Leitura</strong>.
+                </p>
+            </div>
+
+            <!-- Créditos oficiais da Autora -->
+            <footer id="rodape-autoria" class="rodape-autoria rodape-login"></footer>
+        </div>
+    </main>
+
+    <!-- MODAL DE PRIMEIRO ACESSO (TROCA OBRIGATÓRIA DE SENHA) -->
+    <div id="modal-primeiro-acesso" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <h2 id="modal-titulo" class="inline-ico">
+                <span id="ico-modal-lock"></span>
+                <span>Crie sua Senha Pessoal</span>
+            </h2>
+            <p class="modal-sub" id="modal-boas-vindas">
+                Este é seu primeiro acesso. Substitua a senha temporária criada pela Sala de Leitura por uma senha pessoal segura.
+            </p>
+
+            <form id="form-nova-senha">
+                <div class="input-group">
+                    <label for="nova-senha">Nova Senha (mín. 8 caracteres, letras e números)</label>
+                    <input type="password" id="nova-senha" minlength="8" placeholder="Crie uma senha forte" required>
+                    <div class="barra-forca">
+                        <div id="barra-forca-fill" class="barra-forca-fill"></div>
+                    </div>
+                    <small id="texto-forca-senha" class="texto-forca">Use pelo menos 8 caracteres com letras e números</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirmar-senha">Confirmar Nova Senha</label>
+                    <input type="password" id="confirmar-senha" minlength="8" placeholder="Repita a nova senha" required>
+                </div>
+
+                <div class="modal-acoes">
+                    <button type="button" id="btn-cancelar-troca" class="btn-cancelar">Cancelar</button>
+                    <button type="submit" class="btn-entrar">Salvar e Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="icons.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-sync.js"></script>
+    <script src="biblioteca-store.js"></script>
+    <script src="ui-effects.js"></script>
+    <script src="accessibility.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

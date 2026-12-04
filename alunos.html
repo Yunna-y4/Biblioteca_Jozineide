@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4c1220">
+    <title>Passaporte do Leitor — Biblioteca Jozineide</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="alunos.css">
+</head>
+<body class="com-nav-mobile">
+
+    <header class="topo">
+        <div class="brand">
+            <span class="brand-ico" id="ico-brand-aluno" aria-hidden="true"></span>
+            <div>
+                <h1>Biblioteca Jozineide</h1>
+                <small>Portal do Aluno &bull; Passaporte e Faixa Literária</small>
+            </div>
+        </div>
+        <div class="perfil-info">
+            <span id="aluno-logado-badge" class="badge-aluno">Carregando...</span>
+            <a href="index.html" class="btn-sair inline-ico" onclick="store.encerrarSessao()">
+                <span id="ico-sair-aluno"></span>
+                <span>Sair</span>
+            </a>
+        </div>
+    </header>
+
+    <main id="conteudo-principal" class="container" tabindex="-1">
+
+        <!-- CABEÇALHO COMPACTO DO PASSAPORTE (SEMPRE VISÍVEL, ENXUTO) -->
+        <section id="secao-passaporte" class="passaporte-hero tema-vinho">
+            <div class="passaporte-topo">
+                <div class="avatar-slot" id="passaporte-avatar" aria-hidden="true"></div>
+
+                <div class="passaporte-identidade">
+                    <div class="tags-identidade">
+                        <span class="tag-nivel" id="nivel-nome">Nv. 1 &bull; Leitor Aprendiz</span>
+                        <span class="tag-titulo-equipado" id="titulo-equipado">Leitor da Escola</span>
+                    </div>
+                    <h2 id="aluno-nome-hero">Bem-vindo(a)</h2>
+                    <p id="aluno-sub-hero">RA &bull; Turma</p>
+                    <div class="acoes-passaporte">
+                        <button type="button" class="btn-passaporte-acao inline-ico" onclick="abrirEstudioPersonalizacao()">
+                            <span id="ico-personalizar"></span>
+                            <span>Personalizar</span>
+                        </button>
+                        <button type="button" class="btn-passaporte-acao inline-ico" onclick="baixarCartaoColecionavel()">
+                            <span id="ico-baixar-cartao"></span>
+                            <span>Cartão PNG</span>
+                        </button>
+                        <button type="button" class="btn-ouvir-resumo inline-ico" onclick="ouvirResumoPassaporte()" aria-label="Ouvir resumo do Passaporte do Leitor em voz alta">
+                            <span id="ico-ouvir-passaporte"></span>
+                            <span>Ouvir</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="passaporte-pontos-box">
+                    <span class="pontos-label">Experiência</span>
+                    <strong id="aluno-xp">0 XP</strong>
+                    <span id="aluno-reputacao" class="pill-status ok">Reputação 100/100</span>
+                </div>
+            </div>
+
+            <div class="xp-area">
+                <div class="xp-info">
+                    <span id="xp-texto">Progresso para o próximo nível</span>
+                    <strong id="xp-percentual">0%</strong>
+                </div>
+                <div class="xp-barra">
+                    <div id="xp-fill" class="xp-fill" style="width: 0%;"></div>
+                </div>
+                <div class="proximo-desbloqueio" id="proximo-desbloqueio"></div>
+            </div>
+
+            <div class="faixa-destaque-bar">
+                <span class="faixa-destaque-label" id="contador-faixa-topo">Faixa Literária: 0/12 insígnias</span>
+                <div id="pins-destaque" class="pins-destaque"></div>
+            </div>
+        </section>
+
+        <!-- NAVEGAÇÃO EM 4 ABAS (DESKTOP) -->
+        <nav class="aluno-abas" role="tablist" aria-label="Seções do Portal do Aluno">
+            <button type="button" class="aluno-aba-btn ativa" role="tab" aria-selected="true" data-aba="aba-inicio" onclick="abrirAbaAluno('aba-inicio')">
+                <span id="tab-ico-inicio"></span>
+                <span>Início e Empréstimos</span>
+            </button>
+            <button type="button" class="aluno-aba-btn" role="tab" aria-selected="false" data-aba="aba-acervo" onclick="abrirAbaAluno('aba-acervo')">
+                <span id="tab-ico-acervo"></span>
+                <span>Acervo</span>
+            </button>
+            <button type="button" class="aluno-aba-btn" role="tab" aria-selected="false" data-aba="aba-faixa" onclick="abrirAbaAluno('aba-faixa')">
+                <span id="tab-ico-faixa"></span>
+                <span>Faixa e Missões</span>
+                <span id="badge-missoes-prontas" class="badge-aba" style="display:none;">0</span>
+            </button>
+            <button type="button" class="aluno-aba-btn" role="tab" aria-selected="false" data-aba="aba-vitrine" onclick="abrirAbaAluno('aba-vitrine')">
+                <span id="tab-ico-vitrine"></span>
+                <span>Vitrine e Turmas</span>
+            </button>
+        </nav>
+
+        <!-- ABA 1: INÍCIO & EMPRÉSTIMOS -->
+        <div id="aba-inicio" class="aluno-aba-conteudo ativa" role="tabpanel">
+            <div class="metricas-leitor">
+                <div class="metrica-mini">
+                    <strong id="stat-livros-lidos">0</strong>
+                    <span>Livros lidos</span>
+                </div>
+                <div class="metrica-mini">
+                    <strong id="stat-streak">0x</strong>
+                    <span>Sequência no prazo</span>
+                </div>
+                <div class="metrica-mini">
+                    <strong id="stat-paginas">0</strong>
+                    <span>Páginas lidas</span>
+                </div>
+                <div class="metrica-mini">
+                    <strong id="stat-categorias">0</strong>
+                    <span>Gêneros explorados</span>
+                </div>
+            </div>
+
+            <section class="card">
+                <h2 class="inline-ico">
+                    <span id="ico-emprestimos"></span>
+                    <span>Meus Empréstimos Ativos</span>
+                </h2>
+                <div id="lista-meus-emprestimos" class="grid-emprestimos"></div>
+
+                <h3 class="sub-secao-titulo inline-ico">
+                    <span id="ico-solicitacoes"></span>
+                    <span>Minhas Reservas e Pedidos de Renovação</span>
+                </h3>
+                <div id="lista-minhas-solicitacoes" class="lista-solicitacoes"></div>
+            </section>
+        </div>
+
+        <!-- ABA 2: ACERVO (ESTANTE VIVA) -->
+        <div id="aba-acervo" class="aluno-aba-conteudo" role="tabpanel">
+            <section class="card">
+                <h2 class="inline-ico">
+                    <span id="ico-estante"></span>
+                    <span>Acervo da Escola</span>
+                </h2>
+                <p class="subtitulo-card">Explore os exemplares disponíveis e envie sua solicitação de reserva.</p>
+
+                <div class="filtros-estante">
+                    <div class="campo-busca-ico">
+                        <span id="ico-lupa-estante"></span>
+                        <input
+                            type="search"
+                            id="filtro-acervo"
+                            placeholder="Buscar por título, autor ou código..."
+                            oninput="renderizarEstante()"
+                        >
+                    </div>
+                    <div id="pilulas-categorias" class="pilulas-categorias"></div>
+                </div>
+
+                <div id="grid-estante" class="grid-estante"></div>
+            </section>
+        </div>
+
+        <!-- ABA 3: FAIXA LITERÁRIA & MISSÕES -->
+        <div id="aba-faixa" class="aluno-aba-conteudo" role="tabpanel">
+            <section class="card">
+                <h2 class="inline-ico">
+                    <span id="ico-missoes"></span>
+                    <span id="titulo-missoes-temporada">Missões da Temporada</span>
+                </h2>
+                <p class="subtitulo-card" id="sub-missoes-temporada">Conclua metas da temporada atual e resgate bônus de XP.</p>
+                <div id="grid-missoes" class="grid-missoes"></div>
+            </section>
+
+            <section class="card">
+                <h2 class="inline-ico">
+                    <span id="ico-carimbos"></span>
+                    <span>Faixa Literária — 12 Insígnias</span>
+                </h2>
+                <p class="subtitulo-card">Cada insígnia concede +30 XP e desbloqueia molduras, temas, acessórios ou títulos. Fixe até 3 favoritas no topo.</p>
+                <div id="filtros-trilha" class="pilulas-categorias"></div>
+                <div id="grid-conquistas" class="grid-conquistas"></div>
+            </section>
+        </div>
+
+        <!-- ABA 4: VITRINE & TURMAS -->
+        <div id="aba-vitrine" class="aluno-aba-conteudo" role="tabpanel">
+            <section class="card">
+                <h2 class="inline-ico">
+                    <span id="ico-vitrine"></span>
+                    <span>Vitrine de Leitores — Comparar Faixas</span>
+                </h2>
+                <p class="subtitulo-card">
+                    Apenas colegas que ativaram a participação por <strong>Apelido Literário</strong> aparecem aqui (privacidade escolar).
+                </p>
+                <div id="grid-vitrine" class="grid-vitrine"></div>
+
+                <h3 class="sub-secao-titulo inline-ico">
+                    <span id="ico-turmas"></span>
+                    <span>Mural — Turmas que Mais Leem</span>
+                </h3>
+                <p class="subtitulo-card">Cada livro devolvido soma para a sua turma.</p>
+                <div id="mural-turmas" class="mural-turmas"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer id="rodape-autoria" class="rodape-autoria"></footer>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE (4 ABAS SINCRONIZADAS) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação rápida mobile">
+        <button type="button" class="mobile-nav-btn ativo" data-aba="aba-inicio" onclick="abrirAbaAluno('aba-inicio')">
+            <span id="mob-ico-inicio"></span>
+            <span>Início</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-acervo" onclick="abrirAbaAluno('aba-acervo')">
+            <span id="mob-ico-acervo"></span>
+            <span>Acervo</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-faixa" onclick="abrirAbaAluno('aba-faixa')">
+            <span id="mob-ico-faixa"></span>
+            <span>Faixa</span>
+        </button>
+        <button type="button" class="mobile-nav-btn" data-aba="aba-vitrine" onclick="abrirAbaAluno('aba-vitrine')">
+            <span id="mob-ico-vitrine"></span>
+            <span>Vitrine</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: ESTÚDIO DE PERSONALIZAÇÃO DE AVATAR & FAIXA -->
+    <div id="modal-personalizar" class="modal-aluno-overlay" hidden>
+        <div class="modal-aluno-card modal-estudio" role="dialog" aria-modal="true" aria-labelledby="titulo-estudio">
+            <div class="modal-topo">
+                <h3 id="titulo-estudio">Estúdio de Avatar e Passaporte</h3>
+                <button type="button" class="modal-fechar" onclick="fecharEstudioPersonalizacao()" aria-label="Fechar estúdio">&times;</button>
+            </div>
+
+            <div class="estudio-preview-bar">
+                <div id="estudio-avatar-preview"></div>
+                <div class="estudio-campos-identidade">
+                    <label for="input-apelido">Apelido Literário (exibido na Vitrine e no Cartão)</label>
+                    <input type="text" id="input-apelido" maxlength="24" placeholder="Ex: Mari.Leitora">
+                    <label class="checkbox-vitrine">
+                        <input type="checkbox" id="chk-mostrar-vitrine">
+                        <span>Participar da Vitrine de Leitores da escola com meu apelido</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="estudio-secoes">
+                <div class="estudio-grupo">
+                    <strong>Estilo do Avatar (desbloqueia por Nível)</strong>
+                    <div id="opt-estilos" class="opt-grid"></div>
+                </div>
+                <div class="estudio-grupo">
+                    <strong>Cor de Fundo (desbloqueia por Nível)</strong>
+                    <div id="opt-fundos" class="opt-cores"></div>
+                </div>
+                <div class="estudio-grupo">
+                    <strong>Acessórios (desbloqueiam por Insígnia)</strong>
+                    <div id="opt-acessorios" class="opt-grid"></div>
+                </div>
+                <div class="estudio-grupo">
+                    <strong>Moldura do Avatar (desbloqueia por Insígnia)</strong>
+                    <div id="opt-molduras" class="opt-grid"></div>
+                </div>
+                <div class="estudio-grupo">
+                    <strong>Tema do Passaporte (desbloqueia por Insígnia)</strong>
+                    <div id="opt-temas" class="opt-grid"></div>
+                </div>
+                <div class="estudio-grupo">
+                    <strong>Título Exibido no Perfil (desbloqueia por Insígnia)</strong>
+                    <div id="opt-titulos" class="opt-grid"></div>
+                </div>
+            </div>
+
+            <div class="modal-aluno-acoes">
+                <button type="button" class="btn-sec-modal" onclick="fecharEstudioPersonalizacao()">Cancelar</button>
+                <button type="button" class="btn-reservar" onclick="salvarEstudioPersonalizacao()">Salvar Personalização</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: COMPARADOR DE FAIXAS LADO A LADO -->
+    <div id="modal-comparar" class="modal-aluno-overlay" hidden>
+        <div class="modal-aluno-card" role="dialog" aria-modal="true" aria-labelledby="titulo-comparar">
+            <div class="modal-topo">
+                <h3 id="titulo-comparar">Comparador de Faixas Literárias</h3>
+                <button type="button" class="modal-fechar" onclick="fecharComparador()" aria-label="Fechar comparador">&times;</button>
+            </div>
+            <div id="conteudo-comparador"></div>
+            <div class="modal-aluno-acoes">
+                <button type="button" class="btn-reservar" onclick="fecharComparador()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="icons.js"></script>
+    <script src="avatar-studio.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-sync.js"></script>
+    <script src="biblioteca-store.js"></script>
+    <script src="ui-effects.js"></script>
+    <script src="accessibility.js"></script>
+    <script src="alunos.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Biblioteca Jozineide - Área dos Professores</title>
+
+    <link rel="stylesheet" href="professores.css">
+</head>
+
+<body>
+
+    <!-- Cabeçalho -->
+    <header class="header">
+
+        <div class="logo">
+            <span>📚</span>
+
+            <div>
+                <h1>Biblioteca Jozineide</h1>
+                <p>Área dos Professores</p>
+            </div>
+        </div>
+
+        <button class="btn-sair" onclick="sair()">
+            Sair
+        </button>
+
+    </header>
+
+
+    <!-- Conteúdo principal -->
+    <main class="container">
+
+        <!-- Boas-vindas -->
+        <section class="boas-vindas">
+
+            <h2 id="saudacao-professor">Bem-vindo(a), Professor!</h2>
+
+            <p>
+                Consulte o acervo em tempo real, acompanhe empréstimos e envie solicitações
+                diretamente para a equipe da biblioteca.
+            </p>
+
+        </section>
+
+
+        <!-- Menu de funcionalidades -->
+        <section class="menu-funcionalidades">
+
+
+            <!-- Consultar Acervo -->
+            <div class="card">
+
+                <div class="icone">🔎</div>
+
+                <h3>Consultar Acervo</h3>
+
+                <p>
+                    Pesquise livros e materiais disponíveis
+                    na biblioteca.
+                </p>
+
+                <button onclick="consultarAcervo()">
+                    Consultar livros
+                </button>
+
+            </div>
+
+
+            <!-- Empréstimos -->
+            <div class="card">
+
+                <div class="icone">📖</div>
+
+                <h3>Meus Empréstimos</h3>
+
+                <p>
+                    Visualize os livros que estão
+                    emprestados em seu nome.
+                </p>
+
+                <button onclick="verEmprestimos()">
+                    Ver empréstimos
+                </button>
+
+            </div>
+
+
+            <!-- Renovação -->
+            <div class="card">
+
+                <div class="icone">🔄</div>
+
+                <h3>Renovar Empréstimo</h3>
+
+                <p>
+                    Solicite a renovação do prazo
+                    de devolução.
+                </p>
+
+                <button onclick="renovarEmprestimo()">
+                    Renovar livros
+                </button>
+
+            </div>
+
+
+            <!-- Reservas -->
+            <div class="card">
+
+                <div class="icone">📌</div>
+
+                <h3>Reservar Livros</h3>
+
+                <p>
+                    Reserve livros que estejam emprestados
+                    ou indisponíveis.
+                </p>
+
+                <button onclick="reservarLivro()">
+                    Fazer reserva
+                </button>
+
+            </div>
+
+
+            <!-- Histórico -->
+            <div class="card">
+
+                <div class="icone">📚</div>
+
+                <h3>Histórico</h3>
+
+                <p>
+                    Consulte os livros que você
+                    já utilizou.
+                </p>
+
+                <button onclick="verHistorico()">
+                    Ver histórico
+                </button>
+
+            </div>
+
+
+            <!-- Materiais para aulas -->
+            <div class="card">
+
+                <div class="icone">🎓</div>
+
+                <h3>Materiais para Aulas</h3>
+
+                <p>
+                    Solicite materiais para atividades
+                    e conteúdos pedagógicos.
+                </p>
+
+                <button onclick="solicitarMaterial()">
+                    Solicitar materiais
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Painel de Conteúdo Dinâmico (substitui prompts/alerts) -->
+        <section id="conteudo-dinamico" class="conteudo-dinamico">
+            <div class="mensagem-inicial">
+                <h2>Selecione uma funcionalidade acima</h2>
+                <p>Use os cartões para consultar o acervo completo, ver seus empréstimos ou enviar solicitações para a biblioteca.</p>
+            </div>
+        </section>
+
+
+        <!-- Notificações -->
+        <section class="notificacoes">
+
+            <h2>🔔 Avisos e Status das Solicitações</h2>
+
+            <div id="lista-notificacoes">
+
+                <p>Você não possui notificações no momento.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Rodapé -->
+    <footer id="rodape-autoria"></footer>
+
+
+    <!-- JavaScript -->
+    <script src="biblioteca-store.js"></script>
+    <script src="professores.js"></script>
+
+</body>
+
+</html>

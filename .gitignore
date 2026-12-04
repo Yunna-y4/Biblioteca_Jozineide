@@ -1,0 +1,13 @@
+# Arquivos temporários do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependências e ferramentas locais
+node_modules/
+.vercel/
+*.log
+
+# Ambiente local (caso use variáveis locais em testes)
+.env
+.env.local

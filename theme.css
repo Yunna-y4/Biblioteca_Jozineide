@@ -1,0 +1,555 @@
+/* ============================================================================
+   BIBLIOTECA JOZINEIDE — DESIGN SYSTEM EDITORIAL MODERNO (WEB + MOBILE PWA)
+   Estética de livraria/papelaria autoral, zero emojis, ícones SVG minimalistas.
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bordo-escuro: #4c1220;
+    --bordo-medio: #631a2b;
+    --vinho-claro: #7f2539;
+    --vinho-vibrante: #962f46;
+    --marrom-escuro: #2d1e18;
+    --marrom-medio: #644a3d;
+    --marrom-claro: #cbb8a8;
+    --borda-suave: #e5dcd3;
+    --papel-fundo: #f7f3ee;
+    --papel-quente: #efe7de;
+    --cartao-creme: #ffffff;
+    --ouro: #b68a2c;
+    --ouro-suave: #f9f3e2;
+    --verde-ok: #1f613d;
+    --verde-suave: #e6f4ec;
+    --ambar-aviso: #9a5d10;
+    --ambar-suave: #fdf3df;
+    --vermelho-alerta: #9e1f2d;
+    --vermelho-suave: #fbe8ea;
+    --fonte-titulo: 'Lora', 'Georgia', serif;
+    --fonte-ui: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --sombra-card: 0 2px 10px rgba(45, 30, 24, 0.05);
+    --sombra-hover: 0 10px 24px rgba(45, 30, 24, 0.10);
+    --radius-lg: 12px;
+    --radius-md: 9px;
+    --radius-sm: 6px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--fonte-ui);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Ícones SVG alinhados */
+.ico {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.inline-ico {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* ============================================================================
+   SISTEMA DE TOASTS ANIMADOS
+   ============================================================================ */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 370px;
+    width: calc(100% - 32px);
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: var(--radius-md);
+    font-family: var(--fonte-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(30, 12, 16, 0.22);
+    animation: toastEntrar 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    border-left: 4px solid rgba(255, 255, 255, 0.45);
+}
+
+.toast-sucesso {
+    background: #1f5c3a;
+}
+
+.toast-erro {
+    background: #921e2b;
+}
+
+.toast-info {
+    background: var(--bordo-escuro);
+}
+
+.toast-aviso {
+    background: #925810;
+}
+
+.toast.saindo {
+    animation: toastSair 0.22s ease forwards;
+}
+
+@keyframes toastEntrar {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastSair {
+    to {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+}
+
+#canvas-celebracao {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* ============================================================================
+   RODAPÉ OFICIAL DE AUTORIA
+   ============================================================================ */
+.rodape-autoria {
+    background: var(--bordo-escuro);
+    color: #e4d6ca;
+    text-align: center;
+    padding: 18px 20px;
+    margin-top: 40px;
+    border-top: 2px solid var(--ouro);
+    font-family: var(--fonte-ui);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.rodape-autoria strong {
+    color: #ffffff;
+}
+
+.rodape-autoria .autoria-turma {
+    display: block;
+    font-size: 0.77rem;
+    color: #ccb8a8;
+    margin-top: 2px;
+}
+
+/* ============================================================================
+   BARRA DE NAVEGAÇÃO INFERIOR MOBILE (APP FEEL)
+   ============================================================================ */
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .toast-container {
+        top: 12px;
+        right: 16px;
+        left: 16px;
+        max-width: none;
+    }
+
+    body.com-nav-mobile {
+        padding-bottom: 76px;
+    }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 900;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: var(--bordo-escuro);
+        border-top: 2px solid var(--ouro);
+        padding: 7px 4px env(safe-area-inset-bottom, 7px);
+        box-shadow: 0 -4px 18px rgba(45, 10, 18, 0.22);
+    }
+
+    .mobile-nav-btn {
+        flex: 1;
+        background: none;
+        border: none;
+        color: #d6c3b4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 5px 4px;
+        font-family: var(--fonte-ui);
+        font-size: 0.69rem;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: color 0.2s, background-color 0.2s;
+    }
+
+    .mobile-nav-btn.ativo,
+    .mobile-nav-btn:active {
+        color: #ffffff;
+        background-color: rgba(182, 138, 44, 0.22);
+    }
+}
+
+/* ============================================================================
+   ACESSIBILIDADE INCLUSIVA (WCAG 2.1 AA/AAA, TECLADO, DISLEXIA E ANIMAÇÕES)
+   ============================================================================ */
+
+/* Skip Link (visível ao pressionar Tab) */
+.skip-link {
+    position: fixed;
+    top: -120px;
+    left: 16px;
+    z-index: 10000;
+    background: var(--bordo-escuro);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--ouro);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+    top: 14px;
+    outline: 3px solid var(--ouro);
+    outline-offset: 2px;
+}
+
+/* Foco visível nítido para navegação por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--ouro) !important;
+    outline-offset: 2px !important;
+}
+
+/* Botão discreto e Painel de Acessibilidade */
+.a11y-wrapper {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 950;
+}
+
+.a11y-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--bordo-escuro);
+    color: #ffffff;
+    border: 1.5px solid var(--ouro);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-family: var(--fonte-ui);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(30, 10, 14, 0.28);
+    transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.a11y-fab:hover {
+    background: var(--vinho-claro);
+    transform: translateY(-1px);
+}
+
+.a11y-panel {
+    position: absolute;
+    bottom: 52px;
+    left: 0;
+    width: 270px;
+    background: #ffffff;
+    color: var(--marrom-escuro);
+    border: 1.5px solid var(--borda-suave);
+    border-top: 4px solid var(--bordo-escuro);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.a11y-panel[hidden] {
+    display: none;
+}
+
+.a11y-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--papel-quente);
+}
+
+.a11y-panel-header strong {
+    font-family: var(--fonte-titulo);
+    color: var(--bordo-escuro);
+    font-size: 0.98rem;
+}
+
+.a11y-close-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--marrom-medio);
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.a11y-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.a11y-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--marrom-medio);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.a11y-fonte-ctrl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--papel-fundo);
+    border: 1px solid var(--borda-suave);
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+
+.a11y-btn {
+    background: #ffffff;
+    color: var(--bordo-escuro);
+    border: 1px solid var(--borda-suave);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.a11y-btn:hover {
+    border-color: var(--bordo-escuro);
+}
+
+.a11y-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--marrom-escuro);
+    cursor: pointer;
+}
+
+.a11y-toggle input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--bordo-escuro);
+    cursor: pointer;
+}
+
+.a11y-restaurar {
+    margin-top: 4px;
+    background: var(--papel-quente);
+    color: var(--marrom-escuro);
+    border: 1px solid var(--borda-suave);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .a11y-wrapper {
+        bottom: 76px;
+        left: 12px;
+    }
+
+    .a11y-fab-texto {
+        display: none;
+    }
+
+    .a11y-fab {
+        padding: 10px;
+    }
+}
+
+/* ============================================================================
+   MODO ALTO CONTRASTE (WCAG AAA)
+   ============================================================================ */
+body.a11y-alto-contraste {
+    background: #0b0b0c !important;
+    background-image: none !important;
+    color: #ffffff !important;
+}
+
+body.a11y-alto-contraste .topo,
+body.a11y-alto-contraste .header,
+body.a11y-alto-contraste .menu-abas,
+body.a11y-alto-contraste .rodape-autoria,
+body.a11y-alto-contraste .mobile-bottom-nav {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffd54f !important;
+}
+
+body.a11y-alto-contraste .container,
+body.a11y-alto-contraste .card,
+body.a11y-alto-contraste .passaporte-hero,
+body.a11y-alto-contraste .kpi-card,
+body.a11y-alto-contraste .livro-card,
+body.a11y-alto-contraste .emprestimo-card,
+body.a11y-alto-contraste .solicitacao-item,
+body.a11y-alto-contraste .turma-barra-item,
+body.a11y-alto-contraste .carimbo-card,
+body.a11y-alto-contraste .metrica-mini,
+body.a11y-alto-contraste .passaporte-pontos-box,
+body.a11y-alto-contraste .modal-card,
+body.a11y-alto-contraste .modal-admin-card,
+body.a11y-alto-contraste .a11y-panel,
+body.a11y-alto-contraste .box-importacao,
+body.a11y-alto-contraste .preview-leitor,
+body.a11y-alto-contraste .recibo-box,
+body.a11y-alto-contraste .acesso-demo {
+    background: #141416 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffd54f !important;
+    box-shadow: none !important;
+}
+
+body.a11y-alto-contraste h1,
+body.a11y-alto-contraste h2,
+body.a11y-alto-contraste h3,
+body.a11y-alto-contraste strong,
+body.a11y-alto-contraste th,
+body.a11y-alto-contraste .aba-btn.ativa {
+    color: #ffd54f !important;
+}
+
+body.a11y-alto-contraste p,
+body.a11y-alto-contraste small,
+body.a11y-alto-contraste span,
+body.a11y-alto-contraste label,
+body.a11y-alto-contraste td,
+body.a11y-alto-contraste dt,
+body.a11y-alto-contraste dd {
+    color: #ffffff !important;
+}
+
+body.a11y-alto-contraste th {
+    background: #000000 !important;
+    border-bottom: 2px solid #ffd54f !important;
+}
+
+body.a11y-alto-contraste input,
+body.a11y-alto-contraste select,
+body.a11y-alto-contraste textarea {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffd54f !important;
+}
+
+body.a11y-alto-contraste .btn-primario,
+body.a11y-alto-contraste .btn-entrar,
+body.a11y-alto-contraste .btn-reservar,
+body.a11y-alto-contraste .btn-renovar,
+body.a11y-alto-contraste .btn-devolver,
+body.a11y-alto-contraste .pilula-cat.ativa {
+    background: #ffd54f !important;
+    color: #000000 !important;
+    border: 1.5px solid #ffd54f !important;
+}
+
+body.a11y-alto-contraste .btn-primario *,
+body.a11y-alto-contraste .btn-entrar *,
+body.a11y-alto-contraste .btn-reservar *,
+body.a11y-alto-contraste .btn-renovar * {
+    color: #000000 !important;
+}
+
+/* ============================================================================
+   MODO LEITURA / DISLEXIA
+   ============================================================================ */
+body.a11y-dislexia,
+body.a11y-dislexia h1,
+body.a11y-dislexia h2,
+body.a11y-dislexia h3,
+body.a11y-dislexia p,
+body.a11y-dislexia td,
+body.a11y-dislexia button,
+body.a11y-dislexia input {
+    font-family: 'Plus Jakarta Sans', 'Verdana', 'Arial', sans-serif !important;
+    letter-spacing: 0.06em !important;
+    word-spacing: 0.14em !important;
+    line-height: 1.85 !important;
+    font-style: normal !important;
+}
+
+/* ============================================================================
+   REDUZIR ANIMAÇÕES
+   ============================================================================ */
+body.a11y-sem-animacao *,
+body.a11y-sem-animacao *::before,
+body.a11y-sem-animacao *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
