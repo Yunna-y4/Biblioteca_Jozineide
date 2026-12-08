@@ -14,8 +14,8 @@
  */
 
 const SUPABASE_CONFIG = {
-    url: '',      // Ex: 'https://seu-projeto.supabase.co'
-    anonKey: ''   // Ex: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    url: 'https://uytzhqksdhvzwbertdcg.supabase.co',      // Ex: 'https://seu-projeto.supabase.co'
+    anonKey: 'sb_publishable_VRibvlSeSmjUjNEd3ORxuw_qouvF1Of'   // Ex: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
 };
 
 function isSupabaseConfigurado() {
