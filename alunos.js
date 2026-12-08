@@ -610,7 +610,7 @@ function renderizarEstante() {
                     </div>
                     <div class="livro-capa-midia">
                         ${temCapaReal
-                            ? `<img class="livro-capa-foto" src="${esc(l.capaUrl)}" alt="Capa de ${esc(l.titulo)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"><span class="livro-icone-fallback" style="display:none;" aria-hidden="true">${Icons.svg(capa.icone, 'ico', 34)}</span>`
+                            ? `<img class="livro-capa-foto" src="${esc(l.capaUrl)}" alt="Capa de ${esc(l.titulo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"><span class="livro-icone-fallback" style="display:none;" aria-hidden="true">${Icons.svg(capa.icone, 'ico', 34)}</span>`
                             : `<span class="livro-icone-fallback" aria-hidden="true">${Icons.svg(capa.icone, 'ico', 34)}</span>`}
                     </div>
                 </div>

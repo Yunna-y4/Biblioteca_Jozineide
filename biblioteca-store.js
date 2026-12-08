@@ -502,6 +502,18 @@ class BibliotecaStore {
         const variantes = this.variantesISBN(isbn);
         let resultado = null;
         let fonte = '';
+        const capasCandidatas = [];
+
+        const adicionarCapaCandidata = (urlBruta) => {
+            if (!urlBruta) return;
+            const segura = String(urlBruta)
+                .trim()
+                .replace(/^http:\/\//i, 'https://')
+                .replace(/&edge=curl/gi, '');
+            if (segura.startsWith('https://') && !capasCandidatas.includes(segura)) {
+                capasCandidatas.push(segura);
+            }
+        };
 
         // 1) BrasilAPI (base oficial brasileira CBL — excelente para livros nacionais)
         try {
@@ -509,6 +521,7 @@ class BibliotecaStore {
             if (resp.ok) {
                 const d = await resp.json();
                 if (d && d.title) {
+                    adicionarCapaCandidata(d.cover_url);
                     resultado = {
                         isbn: d.isbn || isbn,
                         titulo: d.title || '',
@@ -516,7 +529,7 @@ class BibliotecaStore {
                         editora: d.publisher || '',
                         paginas: Number(d.page_count) || 120,
                         categoria: (Array.isArray(d.subjects) && d.subjects[0]) || 'Literatura',
-                        capaUrl: d.cover_url || ''
+                        capaUrl: capasCandidatas[0] || ''
                     };
                     fonte = 'BrasilAPI (CBL)';
                 }
@@ -525,41 +538,38 @@ class BibliotecaStore {
             console.warn('[ISBN] Falha BrasilAPI:', err);
         }
 
-        // 2) Google Books (se não achou ainda OU se veio sem capa da BrasilAPI)
-        if (!resultado || !resultado.capaUrl) {
-            for (const cand of variantes) {
-                try {
-                    const resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${cand}`);
-                    if (resp.ok) {
-                        const json = await resp.json();
-                        const vol = json.items && json.items[0]?.volumeInfo;
-                        if (vol) {
-                            const capa = (vol.imageLinks?.thumbnail || vol.imageLinks?.smallThumbnail || '').replace('http://', 'https://');
-                            if (!resultado) {
-                                resultado = {
-                                    isbn,
-                                    titulo: vol.title || '',
-                                    autor: (vol.authors && vol.authors.join(', ')) || '',
-                                    editora: vol.publisher || '',
-                                    paginas: Number(vol.pageCount) || 120,
-                                    categoria: (vol.categories && vol.categories[0]) || 'Literatura',
-                                    capaUrl: capa
-                                };
-                                fonte = 'Google Books';
-                            } else if (!resultado.capaUrl && capa) {
-                                resultado.capaUrl = capa;
-                            }
-                            break;
+        // 2) Google Books (se não achou ainda OU para enriquecer candidatas de capa)
+        for (const cand of variantes) {
+            try {
+                const resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${cand}`);
+                if (resp.ok) {
+                    const json = await resp.json();
+                    const vol = json.items && json.items[0]?.volumeInfo;
+                    if (vol) {
+                        adicionarCapaCandidata(vol.imageLinks?.thumbnail);
+                        adicionarCapaCandidata(vol.imageLinks?.smallThumbnail);
+                        if (!resultado) {
+                            resultado = {
+                                isbn,
+                                titulo: vol.title || '',
+                                autor: (vol.authors && vol.authors.join(', ')) || '',
+                                editora: vol.publisher || '',
+                                paginas: Number(vol.pageCount) || 120,
+                                categoria: (vol.categories && vol.categories[0]) || 'Literatura',
+                                capaUrl: capasCandidatas[0] || ''
+                            };
+                            fonte = 'Google Books';
                         }
+                        break;
                     }
-                } catch (err) {
-                    console.warn('[ISBN] Falha Google Books:', err);
                 }
+            } catch (err) {
+                console.warn('[ISBN] Falha Google Books:', err);
             }
         }
 
-        // 3) OpenLibrary (fallback final)
-        if (!resultado || !resultado.capaUrl) {
+        // 3) OpenLibrary (metadados + capa oficial)
+        if (!resultado || capasCandidatas.length === 0) {
             for (const cand of variantes) {
                 try {
                     const resp = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${cand}&format=json&jscmd=data`);
@@ -567,7 +577,8 @@ class BibliotecaStore {
                         const json = await resp.json();
                         const info = json[`ISBN:${cand}`];
                         if (info) {
-                            const capa = info.cover?.medium || info.cover?.large || '';
+                            adicionarCapaCandidata(info.cover?.large);
+                            adicionarCapaCandidata(info.cover?.medium);
                             if (!resultado) {
                                 resultado = {
                                     isbn,
@@ -576,11 +587,9 @@ class BibliotecaStore {
                                     editora: (info.publishers && info.publishers[0]?.name) || '',
                                     paginas: Number(info.number_of_pages) || 120,
                                     categoria: (info.subjects && info.subjects[0]?.name) || 'Literatura',
-                                    capaUrl: capa
+                                    capaUrl: capasCandidatas[0] || ''
                                 };
                                 fonte = 'OpenLibrary';
-                            } else if (!resultado.capaUrl && capa) {
-                                resultado.capaUrl = capa;
                             }
                             break;
                         }
@@ -591,7 +600,33 @@ class BibliotecaStore {
             }
         }
 
+        // 4) Fallback de capa por Título + Autor no Google Books (muito útil para ISBNs brasileiros sem capa na CBL)
+        if (resultado && capasCandidatas.length === 0 && resultado.titulo) {
+            try {
+                const consulta = `${resultado.titulo} ${resultado.autor || ''}`.trim();
+                const resp = await fetch(
+                    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(consulta)}&maxResults=3`
+                );
+                if (resp.ok) {
+                    const json = await resp.json();
+                    (json.items || []).forEach((item) => {
+                        adicionarCapaCandidata(item.volumeInfo?.imageLinks?.thumbnail);
+                        adicionarCapaCandidata(item.volumeInfo?.imageLinks?.smallThumbnail);
+                    });
+                }
+            } catch (err) {
+                console.warn('[ISBN] Falha fallback de capa por título:', err);
+            }
+        }
+
+        // 5) Fallback direto da OpenLibrary Covers API (com default=false para falhar limpo se não existir)
+        variantes.forEach((cand) => {
+            adicionarCapaCandidata(`https://covers.openlibrary.org/b/isbn/${cand}-L.jpg?default=false`);
+        });
+
         if (resultado) {
+            resultado.capaUrl = capasCandidatas[0] || '';
+            resultado.capasAlternativas = capasCandidatas;
             return { ok: true, fonte, dados: resultado };
         }
 

@@ -7,7 +7,6 @@
  *   Modo Leitura/Dislexia, Reduzir Animações) com persistência
  * - Atalho global ESC para fechar modais e painéis
  * - Leitura em Voz Alta nativa em pt-BR (Web Speech API)
- * - Widget oficial VLibras (Governo Federal) carregado de forma não-intrusiva
  * ============================================================================
  */
 
@@ -22,7 +21,6 @@ class AccessibilityManager {
         this._injetarPainel();
         this._aplicarPreferencias();
         this._configurarTecladoGlobal();
-        this._injetarVLibras();
     }
 
     _carregarPreferencias() {
@@ -269,38 +267,6 @@ class AccessibilityManager {
             window.speechSynthesis.cancel();
         }
         this._ultimoTexto = '';
-    }
-
-    /**
-     * Carrega o widget oficial VLibras (Governo Federal) de forma não-intrusiva.
-     */
-    _injetarVLibras() {
-        if (document.querySelector('[vw]')) return;
-        const container = document.createElement('div');
-        container.setAttribute('vw', '');
-        container.className = 'enabled';
-        container.innerHTML = `
-            <div vw-access-button class="active"></div>
-            <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-        `;
-        document.body.appendChild(container);
-
-        const script = document.createElement('script');
-        script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
-        script.async = true;
-        script.onload = () => {
-            try {
-                if (window.VLibras && window.VLibras.Widget) {
-                    new window.VLibras.Widget('https://vlibras.gov.br/app');
-                }
-            } catch {
-                // Ignora se indisponível offline
-            }
-        };
-        script.onerror = () => {
-            container.remove();
-        };
-        document.body.appendChild(script);
     }
 }
 

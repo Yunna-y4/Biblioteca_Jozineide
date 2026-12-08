@@ -41,15 +41,21 @@ class SupabaseSync {
 
     /**
      * Cabeçalhos padrão exigidos pela API PostgREST do Supabase.
+     * Suporta tanto a nova "Publishable key" (sb_publishable_...) quanto
+     * a chave legada "anon public" em formato JWT (eyJ...).
      */
     static _getHeaders(extras = {}) {
-        const anon = String(SUPABASE_CONFIG.anonKey || '').trim();
-        return {
-            apikey: anon,
-            Authorization: `Bearer ${anon}`,
+        const chave = String(SUPABASE_CONFIG.anonKey || '').trim();
+        const headers = {
+            apikey: chave,
             'Content-Type': 'application/json',
             ...extras
         };
+        // Apenas chaves JWT (eyJ...) devem ir em Authorization: Bearer
+        if (chave.startsWith('eyJ')) {
+            headers.Authorization = `Bearer ${chave}`;
+        }
+        return headers;
     }
 
     /**

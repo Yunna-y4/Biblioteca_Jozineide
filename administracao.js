@@ -146,28 +146,53 @@ document.getElementById('emp-data-retirada').addEventListener('change', atualiza
 // ==========================================
 // 3. LIVROS: ISBN, UPLOAD DE CAPA, EDIÇÃO E ESTOQUE (+/-)
 // ==========================================
-function exibirPreviewCapa(url, mensagem = 'Pré-visualização da capa') {
+function exibirPreviewCapa(url, mensagem = 'Pré-visualização da capa', alternativas = [], automatico = false) {
     const box = document.getElementById('preview-capa-isbn');
     const img = document.getElementById('img-preview-capa');
     const txt = document.getElementById('texto-fonte-isbn');
-    const limpa = String(url || '').trim();
 
-    if (!limpa || !/^(https?:\/\/|data:image\/)/i.test(limpa)) {
+    const fila = [url, ...(Array.isArray(alternativas) ? alternativas : [])]
+        .map((u) => String(u || '').trim())
+        .filter((u, i, arr) => u && /^(https?:\/\/|data:image\/)/i.test(u) && arr.indexOf(u) === i);
+
+    if (!fila.length) {
         img.removeAttribute('src');
         box.hidden = true;
         return;
     }
 
-    img.onerror = () => {
-        img.removeAttribute('src');
-        box.hidden = true;
-        UIEffects.toast('Não foi possível carregar a imagem da capa informada. Tente outra URL ou envie uma foto.', 'aviso');
+    let indice = 0;
+    img.referrerPolicy = 'no-referrer';
+
+    const tentarProxima = () => {
+        if (indice >= fila.length) {
+            img.removeAttribute('src');
+            box.hidden = true;
+            if (automatico) {
+                document.getElementById('livro-capa-url').value = '';
+                UIEffects.toast('Livro encontrado, mas sem capa disponível online. Você pode enviar uma foto da capa.', 'info');
+            } else {
+                UIEffects.toast('Não foi possível carregar a imagem da capa informada. Tente outra URL ou envie uma foto.', 'aviso');
+            }
+            return;
+        }
+
+        const atual = fila[indice++];
+        img.onerror = tentarProxima;
+        img.onload = () => {
+            // Descarta placeholders invisíveis 1x1 retornados por algumas APIs
+            if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+                tentarProxima();
+                return;
+            }
+            document.getElementById('livro-capa-url').value = atual;
+            txt.textContent = mensagem;
+            box.hidden = false;
+        };
+        img.src = atual;
     };
-    img.onload = () => {
-        txt.textContent = mensagem;
-        box.hidden = false;
-    };
-    img.src = limpa;
+
+    tentarProxima();
 }
 
 function atualizarPreviewCapaManual() {
@@ -244,9 +269,15 @@ async function buscarDadosPorISBN() {
     if (d.editora) document.getElementById('livro-editora').value = d.editora;
     if (d.paginas) document.getElementById('livro-paginas').value = d.paginas;
     if (d.categoria) document.getElementById('livro-categoria').value = d.categoria;
-    if (d.capaUrl) {
-        document.getElementById('livro-capa-url').value = d.capaUrl;
-        exibirPreviewCapa(d.capaUrl, `Dados e capa carregados via ${res.fonte}.`);
+    if (d.capaUrl || (Array.isArray(d.capasAlternativas) && d.capasAlternativas.length)) {
+        exibirPreviewCapa(
+            d.capaUrl,
+            `Dados e capa carregados via ${res.fonte}.`,
+            d.capasAlternativas || [],
+            true
+        );
+    } else {
+        limparCapaLivro();
     }
 
     const codInput = document.getElementById('livro-codigo');
@@ -292,7 +323,7 @@ async function buscarLivroPorTitulo() {
         <div class="sugestoes-lista">
             ${res.itens.map((item, i) => `
                 <button type="button" class="sugestao-item" onclick="aplicarSugestaoLivro(${i})">
-                    ${item.capaUrl ? `<img src="${esc(item.capaUrl)}" alt="" onerror="this.remove()">` : ''}
+                    ${item.capaUrl ? `<img src="${esc(item.capaUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
                     <div>
                         <strong>${esc(item.titulo)}</strong>
                         <small>${esc(item.autor)}${item.editora ? ` • ${esc(item.editora)}` : ''}${item.isbn ? ` • ISBN ${esc(item.isbn)}` : ''}</small>
@@ -768,7 +799,7 @@ function atualizarTabelaLivros() {
                 <td>
                     <div class="celula-livro-titulo">
                         ${temFoto
-                            ? `<img class="thumb-livro" src="${esc(l.capaUrl)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-livro-fallback'}))">`
+                            ? `<img class="thumb-livro" src="${esc(l.capaUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-livro-fallback'}))">`
                             : `<span class="thumb-livro-fallback" aria-hidden="true">${Icons.svg('book', 'ico', 14)}</span>`}
                         <span>${esc(l.titulo)}</span>
                     </div>

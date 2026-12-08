@@ -80,11 +80,10 @@ Como o sistema trata dados de estudantes menores de idade, a arquitetura foi des
 
 ---
 
-## 4. Acessibilidade Inclusiva (WCAG 2.1 AA/AAA, eMAG & VLibras)
+## 4. Acessibilidade Inclusiva (WCAG 2.1 AA/AAA e eMAG)
 
 O sistema foi construído para atender estudantes e educadores com diferentes necessidades visuais, auditivas, motoras e cognitivas:
 
 - **Painel de Acessibilidade persistente (`accessibility.js`):** disponível em todas as telas com controle de tamanho de texto (`90%` a `135%`), **Modo Alto Contraste (WCAG AAA)** (> 12:1), **Modo Leitura / Dislexia** (maior espaçamento entre letras, palavras e linhas) e **Reduzir Animações** (respeitando também `prefers-reduced-motion`).
 - **Navegação 100% por Teclado e Leitores de Tela:** link *"Ir para o conteúdo principal"* (Skip Link), anel de foco `:focus-visible` nítido, tecla `ESC` fechando modais e atributos ARIA (`role="tablist"`, `aria-selected`, `aria-live`, `aria-label`).
 - **Leitura em Voz Alta (`Web Speech API` pt-BR):** botões discretos **Ouvir** no *Passaporte do Leitor* e nos cards da *Estante Viva* para apoiar alunos com baixa visão ou dislexia.
-- **Língua Brasileira de Sinais (VLibras):** integração oficial e gratuita do widget **VLibras** do Governo Federal, com carregamento assíncrono seguro autorizado no `Content-Security-Policy` de `vercel.json`.
